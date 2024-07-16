@@ -1,0 +1,31 @@
+@model List<TodoListApp.WebApi.Models.TodoList>
+
+@{
+    ViewData["Title"] = "To-Do Lists";
+}
+
+<div class="text-center">
+    <h1 class="display-4">To-Do Lists</h1>
+    <a class="btn btn-primary" asp-action="Add">Add New To-Do List</a>
+</div>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var list in Model)
+        {
+            <tr>
+                <td>@list.Name</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@list.Id">Edit</a> |
+                    <a asp-action="Delete" asp-route-id="@list.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
