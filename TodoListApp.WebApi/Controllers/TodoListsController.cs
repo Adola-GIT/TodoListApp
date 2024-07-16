@@ -33,7 +33,20 @@ namespace TodoListApp.WebApi.Controllers
             return this.Ok(todoList);
         }
 
-        [HttpPost]
+        [HttpPost("TodoList")]
+        public async Task<IActionResult> CreateTodoList([FromBody] TodoList todoList)
+        {
+            if (!this.ModelState.IsValid)
+            {
+                return this.BadRequest(this.ModelState);
+            }
+
+            await this._todoListService.AddTodoListAsync(todoList);
+
+            return this.CreatedAtAction(nameof(GetTodoList), new { id = todoList.Id }, todoList);
+        }
+
+        [HttpPost("TodoListItem")]
         public async Task<IActionResult> CreateTodoListItem([FromBody] TodoItem todoItem)
         {
             if (!this.ModelState.IsValid)

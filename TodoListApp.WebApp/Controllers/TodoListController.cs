@@ -10,61 +10,67 @@ namespace TodoListApp.WebApp.Controllers
 
         public TodoListController(TodoListWebApiService todoListService)
         {
-            _todoListService = todoListService;
+            this._todoListService = todoListService;
         }
 
         // US01: View a list of to-do lists
         public async Task<IActionResult> Index()
         {
-            var todoLists = await _todoListService.GetTodoListsAsync();
-            return View(todoLists);
+            var todoLists = await this._todoListService.GetTodoListsAsync();
+            return this.View(todoLists);
         }
 
         // US02: Add a new to-do list
         public IActionResult Add()
         {
-            return View();
+            return this.View();
         }
 
         [HttpPost]
         public async Task<IActionResult> Add(TodoList newList)
         {
-            if (ModelState.IsValid)
+            if (this.ModelState.IsValid)
             {
-                await _todoListService.AddTodoListAsync(newList);
-                return RedirectToAction(nameof(Index));
+                await this._todoListService.AddTodoListAsync(newList);
+                return this.RedirectToAction(nameof(Index));
             }
-            return View(newList);
+            return this.View(newList);
         }
 
         // US03: Delete a to-do list
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
         public async Task<IActionResult> Delete(int id)
+#pragma warning restore S6967 // ModelState.IsValid should be called in controller actions
         {
-            await _todoListService.DeleteTodoListAsync(id);
-            return RedirectToAction(nameof(Index));
+            await this._todoListService.DeleteTodoListAsync(id);
+            return this.RedirectToAction(nameof(Index));
         }
 
         // US04: Edit a to-do list
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
         public async Task<IActionResult> Edit(int id)
+#pragma warning restore S6967 // ModelState.IsValid should be called in controller actions
         {
-            var todoLists = await _todoListService.GetTodoListsAsync();
+            var todoLists = await this._todoListService.GetTodoListsAsync();
+#pragma warning disable S6602 // "Find" method should be used instead of the "FirstOrDefault" extension
             var list = todoLists.FirstOrDefault(t => t.Id == id);
+#pragma warning restore S6602 // "Find" method should be used instead of the "FirstOrDefault" extension
             if (list == null)
             {
-                return NotFound();
+                return this.NotFound();
             }
-            return View(list);
+            return this.View(list);
         }
 
         [HttpPost]
         public async Task<IActionResult> Edit(TodoList updatedList)
         {
-            if (ModelState.IsValid)
+            if (this.ModelState.IsValid)
             {
-                await _todoListService.UpdateTodoListAsync(updatedList);
-                return RedirectToAction(nameof(Index));
+                await this._todoListService.UpdateTodoListAsync(updatedList);
+                return this.RedirectToAction(nameof(Index));
             }
-            return View(updatedList);
+            return this.View(updatedList);
         }
     }
 }
