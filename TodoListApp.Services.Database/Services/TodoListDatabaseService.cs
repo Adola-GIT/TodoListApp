@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using TodoListApp.Services.WebApi;
 using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.Services.Database.Services
 {
-    public class TodoListDatabaseService : ITodoListServiceWebAPI
+    public class TodoListDatabaseService : ITodoListService
     {
         private readonly TodoListDbContext context;
 
@@ -19,11 +18,9 @@ namespace TodoListApp.Services.Database.Services
             return await this.context.TodoList.ToListAsync();
         }
 
-        public async Task<TodoList> GetTodoListByIdAsync(int id)
+        public async Task<TodoList?> GetTodoListByIdAsync(int id)
         {
-#pragma warning disable CS8603 // Possible null reference return.
             return await this.context.TodoList.FindAsync(id);
-#pragma warning restore CS8603 // Possible null reference return.
         }
 
         public async Task AddTodoListAsync(TodoList todoList)
@@ -32,11 +29,9 @@ namespace TodoListApp.Services.Database.Services
             _ = await this.context.SaveChangesAsync();
         }
 
-#pragma warning disable S4136 // Method overloads should be grouped together
         public async Task UpdateTodoListAsync(TodoList todoList)
-#pragma warning restore S4136 // Method overloads should be grouped together
         {
-            this.context.Entry(todoList).State = EntityState.Modified;
+            _ = this.context.TodoList.Update(todoList);
             _ = await this.context.SaveChangesAsync();
         }
 
@@ -50,87 +45,37 @@ namespace TodoListApp.Services.Database.Services
             }
         }
 
-        public async Task AddTodoItemAsync(TodoItem todoItem)
+        public async Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId)
         {
-            _ = this.context.TodoItem.Add(todoItem);
+            var todoItems = await this.context.TodoItem.ToListAsync();
+            return todoItems.Where(i => i.TodoListId == todoListId).ToList();
+        }
+
+        public async Task<TodoItem?> GetTodoListItemByIdAsync(int id)
+        {
+            return await this.context.TodoItem.FindAsync(id);
+        }
+
+        public async Task AddTodoListItemAsync(TodoItem todoListItem)
+        {
+            _ = this.context.TodoItem.Add(todoListItem);
             _ = await this.context.SaveChangesAsync();
         }
 
-        public async Task<bool> UpdateTodoItemAsync(TodoItem todoItem)
+        public async Task UpdateTodoListItemAsync(TodoItem todoListItem)
         {
-            this.context.Entry(todoItem).State = EntityState.Modified;
-            try
-            {
-                _ = await this.context.SaveChangesAsync();
-                return true;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-#pragma warning disable CA1062 // Validate arguments of public methods
-                if (!this.TodoItemExists(todoItem.Id))
-                {
-                    return false;
-                }
-#pragma warning restore CA1062 // Validate arguments of public methods
-
-                throw;
-            }
+            _ = this.context.TodoItem.Update(todoListItem);
+            _ = await this.context.SaveChangesAsync();
         }
 
-        public async Task<bool> DeleteTodoItemAsync(int id)
+        public async Task DeleteTodoListItemAsync(int id)
         {
             var todoItem = await this.context.TodoList.FindAsync(id);
             if (todoItem != null)
             {
                 _ = this.context.TodoList.Remove(todoItem);
                 _ = await this.context.SaveChangesAsync();
-
-                return true;
             }
-
-            return false;
-        }
-
-        public void Add(TodoItem todoItem)
-        {
-            _ = this.context.TodoItem.Add(todoItem);
-            _ = this.context.SaveChanges();
-        }
-
-        public bool UpdateTodoListAsync(TodoItem todoItem)
-        {
-            this.context.Entry(todoItem).State = EntityState.Modified;
-            try
-            {
-                _ = this.context.SaveChanges();
-                return true;
-            }
-            catch (DbUpdateConcurrencyException)
-            {
-#pragma warning disable CA1062 // Validate arguments of public methods
-                if (!this.TodoItemExists(todoItem.Id))
-                {
-                    return false;
-                }
-#pragma warning restore CA1062 // Validate arguments of public methods
-
-                throw;
-            }
-        }
-
-        private bool TodoItemExists(int id)
-        {
-            return this.context.TodoItem.Any(e => e.Id == id);
-        }
-
-#pragma warning disable SA1202 // Elements should be ordered by access
-        public void AddTodoItem(TodoItem todoItem)
-#pragma warning restore SA1202 // Elements should be ordered by access
-        {
-            ArgumentNullException.ThrowIfNull(todoItem);
-
-            _ = this.context.TodoItem.Add(todoItem);
-            _ = this.context.SaveChanges();
         }
     }
 }

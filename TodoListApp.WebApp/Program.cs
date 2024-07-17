@@ -1,16 +1,10 @@
+using TodoListApp.Services;
 using TodoListApp.Services.WebApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-builder.Services.AddHttpClient<TodoListWebApiService>(client =>
-{
-#pragma warning disable S1075 // URIs should not be hardcoded
-    client.BaseAddress = new Uri("http://localhost:22957"); // your actual API URL
-#pragma warning restore S1075 // URIs should not be hardcoded
-});
-
-// Add services to the container.
+builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();

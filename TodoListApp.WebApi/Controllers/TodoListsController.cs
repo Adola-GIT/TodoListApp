@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
+using TodoListApp.Services;
+using TodoListApp.Services.WebApi;
 using TodoListApp.WebApi.Models;
-using ITodoListServiceWebAPI = TodoListApp.Services.WebApi.ITodoListServiceWebAPI;
 
 namespace TodoListApp.WebApi.Controllers
 {
@@ -8,9 +9,9 @@ namespace TodoListApp.WebApi.Controllers
     [Route("api/[controller]")]
     public class TodoListsController : ControllerBase
     {
-        public readonly ITodoListServiceWebAPI _todoListService;
+        public readonly ITodoListService _todoListService;
 
-        public TodoListsController(ITodoListServiceWebAPI todoListService)
+        public TodoListsController(ITodoListService todoListService)
         {
             this._todoListService = todoListService;
         }
@@ -54,7 +55,7 @@ namespace TodoListApp.WebApi.Controllers
                 return this.BadRequest(this.ModelState);
             }
 
-            await this._todoListService.AddTodoItemAsync(todoItem);
+            await this._todoListService.AddTodoListItemAsync(todoItem);
 
             return this.CreatedAtAction(nameof(GetTodoList), new { id = todoItem.Id }, todoItem);
         }
@@ -67,11 +68,7 @@ namespace TodoListApp.WebApi.Controllers
                 return this.BadRequest();
             }
 
-            var updated = await this._todoListService.UpdateTodoItemAsync(todoItem);
-            if (!updated)
-            {
-                return this.NotFound();
-            }
+            await this._todoListService.UpdateTodoListItemAsync(todoItem);
 
             return this.NoContent();
         }
@@ -79,11 +76,7 @@ namespace TodoListApp.WebApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTodoItem(int id)
         {
-            var deleted = await this._todoListService.DeleteTodoItemAsync(id);
-            if (!deleted)
-            {
-                return this.NotFound();
-            }
+            await this._todoListService.DeleteTodoListItemAsync(id);
 
             return this.NoContent();
         }
@@ -103,7 +96,7 @@ namespace TodoListApp.WebApi.Controllers
             }
 
             todoItem.ListId = listId;
-            await this._todoListService.AddTodoItemAsync(todoItem);
+            await this._todoListService.AddTodoListItemAsync(todoItem);
 
             return this.CreatedAtAction(nameof(GetTodoList), new { id = todoItem.Id }, todoItem);
         }
@@ -122,11 +115,7 @@ namespace TodoListApp.WebApi.Controllers
                 return this.NotFound();
             }
 
-            var updated = await this._todoListService.UpdateTodoItemAsync(todoItem);
-            if (!updated)
-            {
-                return this.NotFound();
-            }
+            await this._todoListService.UpdateTodoListItemAsync(todoItem);
 
             return this.NoContent();
         }
@@ -140,12 +129,7 @@ namespace TodoListApp.WebApi.Controllers
                 return this.NotFound();
             }
 
-            var deleted = await this._todoListService.DeleteTodoItemAsync(itemId);
-            if (!deleted)
-            {
-                return this.NotFound();
-            }
-
+            await this._todoListService.DeleteTodoListItemAsync(itemId);
             return this.NoContent();
         }
     }
