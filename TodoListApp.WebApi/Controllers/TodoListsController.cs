@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services;
-using TodoListApp.Services.WebApi;
 using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.WebApi.Controllers
