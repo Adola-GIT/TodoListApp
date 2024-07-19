@@ -1,64 +1,81 @@
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
 using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.Services.WebApi
 {
-    public class TodoListWebApiService : ITodoListService
+    public class TodoListWebApiService
     {
-        private readonly ITodoListService todoListServiceWebApi;
+        private readonly HttpClient httpClient;
 
-        public TodoListWebApiService(ITodoListService todoListServiceWebApi)
+        public TodoListWebApiService(HttpClient httpClient)
         {
-            this.todoListServiceWebApi = todoListServiceWebApi;
+            this.httpClient = httpClient;
         }
 
         public async Task<List<TodoList>?> GetTodoListsAsync()
         {
-            return await this.todoListServiceWebApi.GetTodoListsAsync();
+#pragma warning disable CA2234 // Pass system uri objects instead of strings
+            var response = await this.httpClient.GetAsync("https://localhost:7081/api/todolists");
+#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            _ = response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync();
+
+#pragma warning disable CA1869 // Cache and reuse 'JsonSerializerOptions' instances
+            return JsonSerializer.Deserialize<List<TodoList>>(content, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+            });
+#pragma warning restore CA1869 // Cache and reuse 'JsonSerializerOptions' instances
         }
 
         public async Task<TodoList?> GetTodoListByIdAsync(int id)
         {
-            return await this.todoListServiceWebApi.GetTodoListByIdAsync(id);
+#pragma warning disable CA2234 // Pass system uri objects instead of strings
+            var response = await this.httpClient.GetAsync($"https://localhost:7081/api/todolists/{id}");
+#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            _ = response.EnsureSuccessStatusCode();
+
+            var content = await response.Content.ReadAsStringAsync();
+#pragma warning disable CA1869 // Cache and reuse 'JsonSerializerOptions' instances
+            return JsonSerializer.Deserialize<TodoList>(content, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true,
+            });
+#pragma warning restore CA1869 // Cache and reuse 'JsonSerializerOptions' instances
         }
 
-        public async Task AddTodoListAsync(TodoList todoList)
+        public async Task AddTodoListAsync(TodoList newList)
         {
-            await this.todoListServiceWebApi.AddTodoListAsync(todoList);
-        }
+            var jsonContent = JsonSerializer.Serialize(newList);
+#pragma warning disable CA2000 // Dispose objects before losing scope
+            var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+#pragma warning restore CA2000 // Dispose objects before losing scope
 
-        public async Task UpdateTodoListAsync(TodoList todoList)
-        {
-            await this.todoListServiceWebApi.UpdateTodoListAsync(todoList);
+#pragma warning disable CA2234 // Pass system uri objects instead of strings
+            var response = await this.httpClient.PostAsync("https://localhost:7081/api/todolists/TodoList", httpContent);
+#pragma warning restore CA2234 // Pass system uri objects instead of strings
+
+            _ = response.EnsureSuccessStatusCode();
+
         }
 
         public async Task DeleteTodoListAsync(int id)
         {
-            await this.todoListServiceWebApi.DeleteTodoListAsync(id);
+#pragma warning disable CA2234 // Pass system uri objects instead of strings
+            var response = await this.httpClient.DeleteAsync($"https://localhost:7081/api/todolists/{id}");
+#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            _ = response.EnsureSuccessStatusCode();
         }
 
-        public async Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId)
+        public async Task UpdateTodoListAsync(TodoList updatedList)
         {
-            return await this.todoListServiceWebApi.GetTodoListItemsAsync(todoListId);
-        }
-
-        public async Task<TodoItem?> GetTodoListItemByIdAsync(int id)
-        {
-            return await this.todoListServiceWebApi.GetTodoListItemByIdAsync(id);
-        }
-
-        public async Task AddTodoListItemAsync(TodoItem todoListItem)
-        {
-            await this.todoListServiceWebApi.AddTodoListItemAsync(todoListItem);
-        }
-
-        public async Task UpdateTodoListItemAsync(TodoItem todoListItem)
-        {
-            await this.todoListServiceWebApi.UpdateTodoListItemAsync(todoListItem);
-        }
-
-        public async Task DeleteTodoListItemAsync(int id)
-        {
-            await this.todoListServiceWebApi.DeleteTodoListItemAsync(id);
+#pragma warning disable CA1062 // Validate arguments of public methods
+            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{updatedList.Id}", updatedList);
+#pragma warning restore CA1062 // Validate arguments of public methods
+            _ = response.EnsureSuccessStatusCode();
         }
     }
 }

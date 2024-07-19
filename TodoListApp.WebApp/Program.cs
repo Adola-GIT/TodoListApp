@@ -13,7 +13,7 @@ builder.Services.AddDefaultIdentity<TodoListUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<TodoListDbContext>();
 
 // Add services to the container.
-builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
+//builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
