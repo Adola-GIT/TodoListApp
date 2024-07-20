@@ -10,11 +10,10 @@ public class TodoListDbContext : IdentityDbContext<TodoListUser>
     {
     }
 
+#pragma warning disable S1185 // Overriding members should do more than simply call the same member in the base class
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        // Customize the ASP.NET Identity model and override the defaults if needed.
-        // For example, you can rename the ASP.NET Identity table names and more.
-        // Add your customizations after calling base.OnModelCreating(builder);
     }
+#pragma warning restore S1185 // Overriding members should do more than simply call the same member in the base class
 }

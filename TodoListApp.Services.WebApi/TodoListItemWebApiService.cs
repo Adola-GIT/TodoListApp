@@ -22,7 +22,9 @@ namespace TodoListApp.Services.WebApi
         public async Task<List<TodoItem>?> GetTodoListItemsAsync()
         {
 #pragma warning disable CA2234 // Pass system uri objects instead of strings
+#pragma warning disable S1075 // URIs should not be hardcoded
             var response = await this.httpClient.GetAsync("https://localhost:7081/api/todolists");
+#pragma warning restore S1075 // URIs should not be hardcoded
 #pragma warning restore CA2234 // Pass system uri objects instead of strings
             _ = response.EnsureSuccessStatusCode();
 
@@ -59,7 +61,9 @@ namespace TodoListApp.Services.WebApi
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
 #pragma warning disable CA2234 // Pass system uri objects instead of strings
+#pragma warning disable S1075 // URIs should not be hardcoded
             var response = await this.httpClient.PostAsync("https://localhost:7081/api/todoitems", httpContent);
+#pragma warning restore S1075 // URIs should not be hardcoded
 #pragma warning restore CA2234 // Pass system uri objects instead of strings
             _ = response.EnsureSuccessStatusCode();
         }
