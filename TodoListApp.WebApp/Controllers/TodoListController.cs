@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services;
@@ -70,6 +71,13 @@ namespace TodoListApp.WebApp.Controllers
                 await this.todoListService.DeleteTodoListAsync(id);
             }
 
+            return this.RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            await this.HttpContext.SignOutAsync();
             return this.RedirectToAction(nameof(Index));
         }
     }

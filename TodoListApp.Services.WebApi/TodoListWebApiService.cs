@@ -5,7 +5,7 @@ using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.Services.WebApi
 {
-    public class TodoListWebApiService
+    public class TodoListWebApiService : ITodoListService
     {
         private readonly HttpClient httpClient;
 
@@ -47,9 +47,9 @@ namespace TodoListApp.Services.WebApi
 #pragma warning restore CA1869 // Cache and reuse 'JsonSerializerOptions' instances
         }
 
-        public async Task AddTodoListAsync(TodoList newList)
+        public async Task AddTodoListAsync(TodoList todoList)
         {
-            var jsonContent = JsonSerializer.Serialize(newList);
+            var jsonContent = JsonSerializer.Serialize(todoList);
 #pragma warning disable CA2000 // Dispose objects before losing scope
             var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 #pragma warning restore CA2000 // Dispose objects before losing scope
@@ -70,10 +70,10 @@ namespace TodoListApp.Services.WebApi
             _ = response.EnsureSuccessStatusCode();
         }
 
-        public async Task UpdateTodoListAsync(TodoList updatedList)
+        public async Task UpdateTodoListAsync(TodoList updatedtodoList)
         {
 #pragma warning disable CA1062 // Validate arguments of public methods
-            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{updatedList.Id}", updatedList);
+            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{updatedtodoList.Id}", updatedtodoList);
 #pragma warning restore CA1062 // Validate arguments of public methods
             _ = response.EnsureSuccessStatusCode();
         }

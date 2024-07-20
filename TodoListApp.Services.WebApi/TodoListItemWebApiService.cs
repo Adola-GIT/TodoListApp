@@ -5,9 +5,19 @@ using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.Services.WebApi
 {
-    public class TodoListItemWebApiService
+    public class TodoListItemWebApiService : ITodoListItemService
     {
         private readonly HttpClient httpClient;
+
+        public TodoListItemWebApiService(HttpClient httpClient)
+        {
+            this.httpClient = httpClient;
+        }
+
+        public Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId)
+        {
+            throw new NotImplementedException();
+        }
 
         public async Task<List<TodoItem>?> GetTodoListItemsAsync()
         {
@@ -62,10 +72,10 @@ namespace TodoListApp.Services.WebApi
             _ = response.EnsureSuccessStatusCode();
         }
 
-        public async Task UpdateTodoListItemAsync(TodoItem updatedList)
+        public async Task UpdateTodoListItemAsync(TodoItem todoListItem)
         {
 #pragma warning disable CA1062 // Validate arguments of public methods
-            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{updatedList.Id}", updatedList);
+            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{todoListItem.Id}", todoListItem);
 #pragma warning restore CA1062 // Validate arguments of public methods
             _ = response.EnsureSuccessStatusCode();
         }

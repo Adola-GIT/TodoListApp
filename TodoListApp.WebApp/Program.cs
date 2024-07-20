@@ -13,9 +13,23 @@ builder.Services.AddDefaultIdentity<TodoListUser>(options => options.SignIn.Requ
     .AddEntityFrameworkStores<TodoListDbContext>();
 
 // Add services to the container.
-//builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
+builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
+builder.Services.AddScoped<ITodoListItemService, TodoListItemWebApiService>();
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
+builder.Services.AddHttpClient<TodoListWebApiService>(client =>
+{
+#pragma warning disable S1075 // URIs should not be hardcoded
+    client.BaseAddress = new Uri("http://localhost:22957"); // your actual API URL
+#pragma warning restore S1075 // URIs should not be hardcoded
+});
+builder.Services.AddHttpClient<TodoListItemWebApiService>(client =>
+{
+#pragma warning disable S1075 // URIs should not be hardcoded
+    client.BaseAddress = new Uri("http://localhost:22957"); // your actual API URL
+#pragma warning restore S1075 // URIs should not be hardcoded
+});
+
 
 builder.Services.Configure<IdentityOptions>(options =>
 {

@@ -10,7 +10,7 @@ namespace TodoListApp.Services
 
         Task AddTodoListAsync(TodoList todoList);
 
-        Task UpdateTodoListAsync(TodoList todoList);
+        Task UpdateTodoListAsync(TodoList updatedtodoList);
 
         Task DeleteTodoListAsync(int id);
     }

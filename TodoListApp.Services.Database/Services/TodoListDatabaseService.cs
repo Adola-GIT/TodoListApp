@@ -29,9 +29,9 @@ namespace TodoListApp.Services.Database.Services
             _ = await this.context.SaveChangesAsync();
         }
 
-        public async Task UpdateTodoListAsync(TodoList todoList)
+        public async Task UpdateTodoListAsync(TodoList updatedtodoList)
         {
-            _ = this.context.TodoList.Update(todoList);
+            _ = this.context.TodoList.Update(updatedtodoList);
             _ = await this.context.SaveChangesAsync();
         }
 

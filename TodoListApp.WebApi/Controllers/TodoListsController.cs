@@ -45,5 +45,34 @@ namespace TodoListApp.WebApi.Controllers
 
             return this.CreatedAtAction(nameof(GetTodoList), new { id = todoList.Id }, todoList);
         }
+
+        [HttpPut("{id}")]
+        public IActionResult EditTodoList(int id, [FromBody] TodoList UpdatetodoList)
+        {
+            if (id != UpdatetodoList.Id)
+            {
+                return this.BadRequest("TodoList ID mismatch");
+            }
+
+            if (!this.ModelState.IsValid)
+            {
+                return this.BadRequest(this.ModelState);
+            }
+
+            return this.NoContent();
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTodoList(int id)
+        {
+            var todoList = await this._todoListService.GetTodoListByIdAsync(id);
+            if (todoList == null)
+            {
+                return this.NotFound();
+            }
+
+            await this._todoListService.DeleteTodoListAsync(id);
+            return this.NoContent();
+        }
     }
 }
