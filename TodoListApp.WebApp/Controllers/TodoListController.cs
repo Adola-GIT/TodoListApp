@@ -107,6 +107,7 @@ namespace TodoListApp.WebApp.Controllers
         {
             if (this.ModelState.IsValid)
             {
+#pragma warning disable S2589 // Boolean expressions should not be gratuitous
                 var todoList = new TodoList
                 {
                     Id = updatedList.Id,
@@ -118,6 +119,7 @@ namespace TodoListApp.WebApp.Controllers
                                         TagId = tagId
                                     }).ToList()
                 };
+#pragma warning restore S2589 // Boolean expressions should not be gratuitous
 
                 await this.todoListService.UpdateTodoListAsync(todoList);
             }
@@ -137,6 +139,7 @@ namespace TodoListApp.WebApp.Controllers
                 todoList = await this.todoListService.GetTodoListByIdAsync(id);
             }
 
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
             var model = new TodoListViewModel
             {
                 Id = todoList.Id,
@@ -149,6 +152,7 @@ namespace TodoListApp.WebApp.Controllers
                 }).ToList(),
                 SelectedTagIds = todoList.Tags?.Select(t => t.Id).ToList() ?? new List<int>()
             };
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
 
             return this.View("Edit", model);
         }

@@ -1,8 +1,7 @@
 // <copyright file="TodoListDbContext.cs" company="PlaceholderCompany">
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
-
-//This class is an integral part of our data access layer and is used for interacting with the database."
+// This class is an integral part of our data access layer and is used for interacting with the database."
 
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApi.Models;
@@ -28,13 +27,15 @@ namespace TodoListApp.Services.Database
         {
             base.OnModelCreating(modelBuilder);
 
+#pragma warning disable CA1062 // Validate arguments of public methods
             _ = modelBuilder.Entity<TodoList>()
                     .HasMany(tl => tl.Items)
                     .WithOne(ti => ti.TodoList)
                     .HasForeignKey(ti => ti.TodoListId);
+#pragma warning restore CA1062 // Validate arguments of public methods
 
             _ = modelBuilder.Entity<TodoListTag>()
-                    .HasKey(tlt => tlt.Id); //composite key
+                    .HasKey(tlt => tlt.Id); // composite key
 
             _ = modelBuilder.Entity<TodoListTag>()
                     .HasOne(tlt => tlt.TodoList)

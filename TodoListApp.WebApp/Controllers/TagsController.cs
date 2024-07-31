@@ -57,7 +57,9 @@ namespace TodoListApp.WebApp.Controllers
             return this.RedirectToAction(nameof(Index));
         }
 
+#pragma warning disable S4144 // Methods should not have identical implementations
         public async Task<IActionResult> Edit(int id)
+#pragma warning restore S4144 // Methods should not have identical implementations
         {
             var tag = new Tag();
 

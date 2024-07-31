@@ -12,11 +12,6 @@ public class TodoListDbContext : IdentityDbContext<TodoListUser>
     {
     }
 
-    protected override void OnModelCreating(ModelBuilder builder)
-    {
-        base.OnModelCreating(builder);
-    }
-
     public DbSet<TodoItem>? TodoItem { get; set; }
 
     public DbSet<TodoList>? TodoList { get; set; }

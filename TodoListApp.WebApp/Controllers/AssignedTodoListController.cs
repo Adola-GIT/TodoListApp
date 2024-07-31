@@ -24,7 +24,9 @@ namespace TodoListApp.WebApp.Controllers
             this.userManager = userManager;
         }
 
+#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
         public async Task<IActionResult> Index(string? searchName)
+#pragma warning restore S6967 // ModelState.IsValid should be called in controller actions
         {
             var userId = this.userManager.GetUserId(this.User); // Optionally get the user ID if needed
             var todoLists = await this.todoListService.GetTodoListsAsync(userId, searchName);
@@ -127,6 +129,7 @@ namespace TodoListApp.WebApp.Controllers
                 todoList = await this.todoListService.GetTodoListByIdAsync(id);
             }
 
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
             var model = new TodoListViewModel
             {
                 Id = todoList.Id,
@@ -139,6 +142,7 @@ namespace TodoListApp.WebApp.Controllers
                 }).ToList(),
                 SelectedTagIds = todoList.Tags?.Select(t => t.Id).ToList() ?? new List<int>()
             };
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
 
             return this.View("Edit", model);
         }

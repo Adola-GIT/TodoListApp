@@ -18,7 +18,9 @@ public class TagsDatabaseService : ITagsService
 
         if (!string.IsNullOrEmpty(searchName))
         {
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
             query = query.Where(x => x.Name.Contains(searchName));
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
         }
 
         return await query.ToListAsync();

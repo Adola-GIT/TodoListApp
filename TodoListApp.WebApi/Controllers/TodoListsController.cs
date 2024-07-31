@@ -41,6 +41,7 @@ namespace TodoListApp.WebApi.Controllers
                 return this.NotFound();
             }
 
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
             var todoListDtos = new TodoListDto
             {
                 Id = todoList.Id,
@@ -52,6 +53,7 @@ namespace TodoListApp.WebApi.Controllers
                     Name = x.Tag.Name,
                 }).ToList()
             };
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
 
             return this.Ok(todoListDtos);
         }

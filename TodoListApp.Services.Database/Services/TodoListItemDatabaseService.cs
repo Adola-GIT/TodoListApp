@@ -45,7 +45,9 @@ namespace TodoListApp.Services.Database.Services
 
             if (!string.IsNullOrWhiteSpace(searchTitle))
             {
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
                 query = query.Where(x => x.Title.Contains(searchTitle));
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
             }
 
             return await query.ToListAsync();

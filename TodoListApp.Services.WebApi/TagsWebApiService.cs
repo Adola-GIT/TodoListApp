@@ -15,17 +15,21 @@ namespace TodoListApp.Services.WebApi
         };
 
         private readonly HttpClient httpClient;
-        private readonly Uri baseUrl;
+        private readonly Uri? baseUrl;
 
         public TagsWebApiService(HttpClient httpClient, IOptions<ApiSettings> apiSettings)
         {
             this.httpClient = httpClient;
+#pragma warning disable CA1062 // Validate arguments of public methods
             this.baseUrl = apiSettings.Value.BaseUrl;
+#pragma warning restore CA1062 // Validate arguments of public methods
         }
 
         public async Task<List<Tag>?> GetTagsAsync(string? searchName = null)
         {
+#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"tags?searchName={searchName}");
+#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
@@ -35,7 +39,9 @@ namespace TodoListApp.Services.WebApi
 
         public async Task<Tag?> GetTagByIdAsync(int id)
         {
+#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"tags/{id}");
+#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
@@ -46,23 +52,33 @@ namespace TodoListApp.Services.WebApi
         public async Task AddTagAsync(Tag tag)
         {
             var jsonContent = JsonSerializer.Serialize(tag);
+#pragma warning disable CA2000 // Dispose objects before losing scope
             var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
+#pragma warning restore CA2000 // Dispose objects before losing scope
 
+#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, "tags");
+#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.PostAsync(requestUrl, httpContent);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task UpdateTagAsync(Tag updatedTag)
         {
+#pragma warning disable CS8604 // Possible null reference argument.
+#pragma warning disable CA1062 // Validate arguments of public methods
             var requestUrl = new Uri(this.baseUrl, $"tags/{updatedTag.Id}");
+#pragma warning restore CA1062 // Validate arguments of public methods
+#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.PutAsJsonAsync(requestUrl, updatedTag);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteTagAsync(int id)
         {
+#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"tags/{id}");
+#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.DeleteAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
         }

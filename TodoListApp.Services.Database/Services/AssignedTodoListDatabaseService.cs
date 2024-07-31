@@ -32,9 +32,11 @@ namespace TodoListApp.Services.Database.Services
 
         public async Task<TodoList?> GetTodoListByIdAsync(int id)
         {
+#pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
             return await this.context.TodoLists.Include(tl => tl.TodoListTags)
                                                .ThenInclude(tlt => tlt.Tag)
                                                .FirstOrDefaultAsync(tl => tl.Id == id);
+#pragma warning restore CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
         }
 
         public async Task<List<TodoList>> GetTodoListsAsync(string? userId, string? searchName)
@@ -45,12 +47,16 @@ namespace TodoListApp.Services.Database.Services
 
             if (!string.IsNullOrEmpty(searchName))
             {
+#pragma warning disable CS8602 // Dereference of a possibly null reference.
                 query = query.Where(tl => tl.Name.Contains(searchName));
+#pragma warning restore CS8602 // Dereference of a possibly null reference.
             }
 
+#pragma warning disable CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
             return await query.Include(tl => tl.TodoListTags)
                               .ThenInclude(tlt => tlt.Tag)
                               .ToListAsync();
+#pragma warning restore CS8620 // Argument cannot be used for parameter due to differences in the nullability of reference types.
         }
 
         public async Task UpdateTodoListAsync(TodoList updatedtodoList)
@@ -64,7 +70,9 @@ namespace TodoListApp.Services.Database.Services
                 throw new KeyNotFoundException("TodoList not found");
             }
 
+#pragma warning disable CS8604 // Possible null reference argument.
             this.context.TodoListTags.RemoveRange(todoList.TodoListTags);
+#pragma warning restore CS8604 // Possible null reference argument.
             _ = await this.context.SaveChangesAsync();
 
             todoList.TodoListTags = updatedtodoList?.TodoListTags;

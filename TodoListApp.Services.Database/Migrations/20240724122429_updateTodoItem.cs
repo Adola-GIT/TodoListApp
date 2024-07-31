@@ -1,21 +1,21 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
 namespace TodoListApp.Services.Database.Migrations
 {
-    public partial class updateTodoItem : Migration
+    public partial class UpdateTodoItem : Migration
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
+            _ = migrationBuilder?.DropColumn(
                 name: "ListId",
                 table: "TodoItem");
         }
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.AddColumn<int>(
+            _ = migrationBuilder?.AddColumn<int>(
                 name: "ListId",
                 table: "TodoItem",
                 type: "int",

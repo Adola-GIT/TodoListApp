@@ -76,62 +76,6 @@ namespace TodoListApp.WebApi.Controllers
 
             return this.NoContent();
         }
-
-        //[HttpPost("{listId}/items")]
-        //public async Task<IActionResult> AddItemToTodoList(int listId, [FromBody] TodoItem todoItem)
-        //{
-        //    if (!this.ModelState.IsValid)
-        //    {
-        //        return this.BadRequest(this.ModelState);
-        //    }
-
-        //    var listExists = await this._todoListItemService.GetTodoListItemByIdAsync(listId);
-        //    if (listExists == null)
-        //    {
-        //        return this.NotFound();
-        //    }
-
-        //    todoItem.ListId = listId;
-        //    await this._todoListItemService.AddTodoListItemAsync(todoItem);
-
-        //    return this.CreatedAtAction(nameof(TodoItem), new { id = todoItem.Id }, todoItem);
-        //}
-
-        //[HttpPut("{listId}/items/{itemId}")]
-        //public async Task<IActionResult> UpdateItemInTodoList(int listId, int itemId, [FromBody] TodoItem todoItem)
-        //{
-        //    if (itemId != todoItem.Id || !this.ModelState.IsValid)
-        //    {
-        //        return this.BadRequest();
-        //    }
-
-        //    var listExists = await this._todoListItemService.GetTodoListItemByIdAsync(listId);
-        //    if (listExists == null)
-        //    {
-        //        return this.NotFound();
-        //    }
-
-        //    await this._todoListItemService.UpdateTodoListItemAsync(todoItem);
-
-        //    return this.NoContent();
-        //}
-
-        //[HttpDelete("{listId}/items/{itemId}")]
-        //public async Task<IActionResult> DeleteItemFromTodoList(int listId, int itemId)
-        //{
-        //    if (!this.ModelState.IsValid)
-        //    {
-        //        return this.BadRequest(this.ModelState);
-        //    }
-        //    var listExists = await this._todoListItemService.GetTodoListItemByIdAsync(listId);
-        //    if (listExists == null)
-        //    {
-        //        return this.NotFound();
-        //    }
-
-        //    await this._todoListItemService.DeleteTodoListItemAsync(itemId);
-        //    return this.NoContent();
-        //}
     }
 }
 
