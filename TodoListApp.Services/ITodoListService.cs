@@ -1,12 +1,15 @@
+// set of operations that can be performed on to-do lists.
+
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Results;
 
 namespace TodoListApp.Services
 {
     public interface ITodoListService
     {
-        Task<List<TodoList>?> GetTodoListsAsync();
+        Task<List<TodoList>?> GetTodoListsAsync(string? searchName);
 
-        Task<TodoList?> GetTodoListByIdAsync(int id);
+        Task<GetTodoListResult?> GetTodoListByIdAsync(int id);
 
         Task AddTodoListAsync(TodoList todoList);
 

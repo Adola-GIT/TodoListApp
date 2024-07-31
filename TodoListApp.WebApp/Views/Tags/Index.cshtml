@@ -1,0 +1,36 @@
+@model List<TodoListApp.WebApi.Models.Tag>
+
+@{
+    ViewData["Title"] = "Tags";
+}
+
+<div class="text-center mb-4">
+    <a class="btn btn-primary" asp-action="Create">Add New Tag</a>
+</div>
+
+<form asp-action="Index" method="get" class="form-inline mb-3">
+    <input type="text" name="searchName" class="form-control mr-2" placeholder="Search by name" />
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var tag in Model)
+        {
+            <tr>
+                <td>@tag.Name </td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@tag.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@tag.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@tag.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

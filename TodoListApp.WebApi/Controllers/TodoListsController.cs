@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using TodoListApp.Services;
+using TodoListApp.Services.DatabaseInterface;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Dtos;
 
 namespace TodoListApp.WebApi.Controllers
 {
@@ -8,32 +9,54 @@ namespace TodoListApp.WebApi.Controllers
     [Route("api/[controller]")]
     public class TodoListsController : ControllerBase
     {
-        public readonly ITodoListService _todoListService;
+        public readonly ITodoListDatabaseService todoListDatabaseService;
 
-        public TodoListsController(ITodoListService todoListService)
+        public TodoListsController(ITodoListDatabaseService todoListService)
         {
-            this._todoListService = todoListService;
+            this.todoListDatabaseService = todoListService;
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTodoLists()
+        public async Task<IActionResult> GetTodoLists([FromQuery] string? searchName)
         {
-            var todoLists = await this._todoListService.GetTodoListsAsync();
-            return this.Ok(todoLists);
+            var todoLists = await this.todoListDatabaseService.GetTodoListsAsync(searchName);
+
+            var todoListDtos = todoLists?.Select(todoList => new TodoListDto
+            {
+                Id = todoList.Id,
+                Name = todoList.Name,
+                UserId = todoList.UserId
+            }).ToList();
+
+            return this.Ok(todoListDtos);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTodoList(int id)
         {
-            var todoList = await this._todoListService.GetTodoListByIdAsync(id);
+            var todoList = await this.todoListDatabaseService.GetTodoListByIdAsync(id);
+
             if (todoList == null)
             {
                 return this.NotFound();
             }
-            return this.Ok(todoList);
+
+            var todoListDtos = new TodoListDto
+            {
+                Id = todoList.Id,
+                Name = todoList.Name,
+                UserId = todoList.UserId,
+                Tags = todoList.TodoListTags?.Select(x => new TagDto
+                {
+                    Id = x.Tag.Id,
+                    Name = x.Tag.Name,
+                }).ToList()
+            };
+
+            return this.Ok(todoListDtos);
         }
 
-        [HttpPost("TodoList")]
+        [HttpPost]
         public async Task<IActionResult> CreateTodoList([FromBody] TodoList todoList)
         {
             if (!this.ModelState.IsValid)
@@ -41,13 +64,13 @@ namespace TodoListApp.WebApi.Controllers
                 return this.BadRequest(this.ModelState);
             }
 
-            await this._todoListService.AddTodoListAsync(todoList);
+            await this.todoListDatabaseService.AddTodoListAsync(todoList);
 
-            return this.CreatedAtAction(nameof(GetTodoList), new { id = todoList.Id }, todoList);
+            return this.Ok();
         }
 
         [HttpPut("{id}")]
-        public IActionResult EditTodoList(int id, [FromBody] TodoList UpdatetodoList)
+        public async Task<IActionResult> EditTodoListAsync(int id, [FromBody] TodoList UpdatetodoList)
         {
             if (id != UpdatetodoList.Id)
             {
@@ -59,20 +82,22 @@ namespace TodoListApp.WebApi.Controllers
                 return this.BadRequest(this.ModelState);
             }
 
-            return this.NoContent();
+            await this.todoListDatabaseService.UpdateTodoListAsync(UpdatetodoList);
+
+            return this.Ok();
         }
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTodoList(int id)
         {
-            var todoList = await this._todoListService.GetTodoListByIdAsync(id);
+            var todoList = await this.todoListDatabaseService.GetTodoListByIdAsync(id);
             if (todoList == null)
             {
                 return this.NotFound();
             }
 
-            await this._todoListService.DeleteTodoListAsync(id);
-            return this.NoContent();
+            await this.todoListDatabaseService.DeleteTodoListAsync(id);
+            return this.Ok();
         }
     }
 }

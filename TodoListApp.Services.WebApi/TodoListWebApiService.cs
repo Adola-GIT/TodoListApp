@@ -1,83 +1,72 @@
+// This class is essential for managing to-do lists through HTTP communication.
+
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Microsoft.Extensions.Options;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Configuratios;
+using TodoListApp.WebApi.Models.Results;
 
 namespace TodoListApp.Services.WebApi
 {
     public class TodoListWebApiService : ITodoListService
     {
-        private readonly HttpClient httpClient;
+        private static readonly JsonSerializerOptions JsonSerializerOptions = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true,
+        };
 
-        public TodoListWebApiService(HttpClient httpClient)
+        private readonly HttpClient httpClient;
+        private readonly Uri baseUrl;
+
+        public TodoListWebApiService(HttpClient httpClient, IOptions<ApiSettings> apiSettings)
         {
             this.httpClient = httpClient;
+            this.baseUrl = apiSettings.Value.BaseUrl;
         }
 
-        public async Task<List<TodoList>?> GetTodoListsAsync()
+        public async Task<List<TodoList>?> GetTodoListsAsync(string? searchName)
         {
-#pragma warning disable CA2234 // Pass system uri objects instead of strings
-#pragma warning disable S1075 // URIs should not be hardcoded
-            var response = await this.httpClient.GetAsync("https://localhost:7081/api/todolists");
-#pragma warning restore S1075 // URIs should not be hardcoded
-#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            var requestUrl = new Uri(this.baseUrl, $"todolists?searchName={searchName}");
+            var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync();
-
-#pragma warning disable CA1869 // Cache and reuse 'JsonSerializerOptions' instances
-            return JsonSerializer.Deserialize<List<TodoList>>(content, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-            });
-#pragma warning restore CA1869 // Cache and reuse 'JsonSerializerOptions' instances
+            return JsonSerializer.Deserialize<List<TodoList>>(content, JsonSerializerOptions);
         }
 
-        public async Task<TodoList?> GetTodoListByIdAsync(int id)
+        public async Task<GetTodoListResult?> GetTodoListByIdAsync(int id)
         {
-#pragma warning disable CA2234 // Pass system uri objects instead of strings
-            var response = await this.httpClient.GetAsync($"https://localhost:7081/api/todolists/{id}");
-#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            var requestUrl = new Uri(this.baseUrl, $"todolists/{id}");
+            var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync();
-#pragma warning disable CA1869 // Cache and reuse 'JsonSerializerOptions' instances
-            return JsonSerializer.Deserialize<TodoList>(content, new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-            });
-#pragma warning restore CA1869 // Cache and reuse 'JsonSerializerOptions' instances
+            return JsonSerializer.Deserialize<GetTodoListResult>(content, JsonSerializerOptions);
         }
 
         public async Task AddTodoListAsync(TodoList todoList)
         {
             var jsonContent = JsonSerializer.Serialize(todoList);
-#pragma warning disable CA2000 // Dispose objects before losing scope
             var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
-#pragma warning restore CA2000 // Dispose objects before losing scope
 
-#pragma warning disable CA2234 // Pass system uri objects instead of strings
-#pragma warning disable S1075 // URIs should not be hardcoded
-            var response = await this.httpClient.PostAsync("https://localhost:7081/api/todolists/TodoList", httpContent);
-#pragma warning restore S1075 // URIs should not be hardcoded
-#pragma warning restore CA2234 // Pass system uri objects instead of strings
-
+            var requestUrl = new Uri(this.baseUrl, "todolists");
+            var response = await this.httpClient.PostAsync(requestUrl, httpContent);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteTodoListAsync(int id)
         {
-#pragma warning disable CA2234 // Pass system uri objects instead of strings
-            var response = await this.httpClient.DeleteAsync($"https://localhost:7081/api/todolists/{id}");
-#pragma warning restore CA2234 // Pass system uri objects instead of strings
+            var requestUrl = new Uri(this.baseUrl, $"todolists/{id}");
+            var response = await this.httpClient.DeleteAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task UpdateTodoListAsync(TodoList updatedtodoList)
         {
-#pragma warning disable CA1062 // Validate arguments of public methods
-            var response = await this.httpClient.PutAsJsonAsync($"https://localhost:7081/api/todolists/{updatedtodoList.Id}", updatedtodoList);
-#pragma warning restore CA1062 // Validate arguments of public methods
+            var requestUrl = new Uri(this.baseUrl, $"todolists/{updatedtodoList.Id}");
+            var response = await this.httpClient.PutAsJsonAsync(requestUrl, updatedtodoList);
             _ = response.EnsureSuccessStatusCode();
         }
     }

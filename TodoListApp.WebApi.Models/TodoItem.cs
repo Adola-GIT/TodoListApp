@@ -15,7 +15,5 @@ namespace TodoListApp.WebApi.Models
         public int TodoListId { get; set; }
 
         public TodoList? TodoList { get; set; }
-
-        public int ListId { get; set; }
     }
 }

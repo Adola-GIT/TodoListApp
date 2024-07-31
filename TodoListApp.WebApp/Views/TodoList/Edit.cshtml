@@ -1,4 +1,4 @@
-@model TodoListApp.WebApi.Models.TodoList
+@model TodoListApp.WebApp.Models.TodoListViewModel
 
 @{
     ViewData["Title"] = "Edit To-Do List";
@@ -11,12 +11,11 @@
         <label asp-for="Name" class="control-label"></label>
         <input asp-for="Name" class="form-control" />
         <span asp-validation-for="Name" class="text-danger"></span>
-    </div>
-    <input type="hidden" asp-for="Id" />
-    <div class="form-group">
+        <label>Tags</label>
+        <select asp-for="SelectedTagIds" class="form-control" asp-items="@(new SelectList(Model.AvailableTags, "Id", "Name"))" multiple="multiple"></select>
+        <input type="hidden" asp-for="UserId" />
+        </br>
         <input type="submit" value="Save" class="btn btn-primary" />
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
     </div>
 </form>
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>

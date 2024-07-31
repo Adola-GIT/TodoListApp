@@ -2,6 +2,8 @@
 // Copyright (c) PlaceholderCompany. All rights reserved.
 // </copyright>
 
+//This class is an integral part of our data access layer and is used for interacting with the database."
+
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApi.Models;
 
@@ -14,10 +16,35 @@ namespace TodoListApp.Services.Database
         {
         }
 
-        public DbSet<TodoList> TodoList => this.Set<TodoList>();
+        public DbSet<TodoList> TodoLists => this.Set<TodoList>();
 
-        public DbSet<TodoItem> TodoItem => this.Set<TodoItem>();
+        public DbSet<TodoItem> TodoItems => this.Set<TodoItem>();
 
-        public DbSet<TodoListEntity> TodoListEntity => this.Set<TodoListEntity>();
+        public DbSet<Tag> Tags => this.Set<Tag>();
+
+        public DbSet<TodoListTag> TodoListTags => this.Set<TodoListTag>();
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            _ = modelBuilder.Entity<TodoList>()
+                    .HasMany(tl => tl.Items)
+                    .WithOne(ti => ti.TodoList)
+                    .HasForeignKey(ti => ti.TodoListId);
+
+            _ = modelBuilder.Entity<TodoListTag>()
+                    .HasKey(tlt => tlt.Id); //composite key
+
+            _ = modelBuilder.Entity<TodoListTag>()
+                    .HasOne(tlt => tlt.TodoList)
+                    .WithMany(tl => tl.TodoListTags)
+                    .HasForeignKey(tlt => tlt.TodoListId);
+
+            _ = modelBuilder.Entity<TodoListTag>()
+                    .HasOne(tlt => tlt.Tag)
+                    .WithMany(t => t.TodoListTags)
+                    .HasForeignKey(tlt => tlt.TagId);
+        }
     }
 }

@@ -1,0 +1,60 @@
+@model IEnumerable<TodoListApp.WebApi.Models.TodoItem>
+
+@{
+    ViewData["Title"] = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+
+    var listId = ViewContext.RouteData.Values["id"];
+    var source = ViewContext.HttpContext.Request.Query["source"].ToString();
+}
+
+<h1>ToDo List Items</h1>
+
+<p>
+    <a asp-route-id="@listId" asp-action="Add">Create New</a>
+</p>
+<form asp-action="Index" method="get" class="form-inline mb-3">
+    <input type="text" name="searchTitle" class="form-control mr-2" placeholder="Search by name" />
+    <button type="submit" class="btn btn-primary">Search</button>
+</form>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsCompleted)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsCompleted)
+            </td>
+            <td>
+                <a asp-controller="TodoListItem" asp-action="Edit" asp-route-listId="@listId" asp-route-id="@item.Id">Edit</a> |
+                <a asp-controller="TodoListItem" asp-action="Details" asp-route-listId="@listId" asp-route-id="@item.Id">Details</a> |
+                <a asp-controller="TodoListItem" asp-action="Delete" asp-route-listId="@listId" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+<div>
+    @if (source == "AssignedTodoLists")
+    {
+        <a asp-controller="AssignedTodoList" asp-action="Index" asp-route-id="@listId">Back to Assigned Todo Lists</a>
+    }
+    else
+    {
+        <a asp-controller="TodoList" asp-action="Index" asp-route-id="@listId">Back to Todo Lists</a>
+    }
+</div>
+

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TodoListApp.Services;
 using TodoListApp.Services.Database;
 using TodoListApp.Services.Database.Services;
+using TodoListApp.Services.DatabaseInterface;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +11,10 @@ builder.Services.AddDbContext<TodoListDbContext>(options =>
 
 
 // Add services to the container.
-builder.Services.AddScoped<ITodoListService, TodoListDatabaseService>();
+builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
+builder.Services.AddScoped<ITodoListItemService, TodoListItemDatabaseService>();
+builder.Services.AddScoped<IAssignedTodoListDatabaseService, AssignedTodoListDataBaseService>();
+builder.Services.AddScoped<ITagsService, TagsDatabaseService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

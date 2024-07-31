@@ -13,7 +13,16 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">TodoList App</a>
+                @if (User.Identity.IsAuthenticated)
+                {
+                    <a class="navbar-brand" asp-area="" asp-controller="TodoList" asp-action="Index">TodoList</a>
+                    <a class="navbar-brand" asp-area="" asp-controller="AssignedTodoList" asp-action="Index">Assigned TodoList</a>
+                    <a class="navbar-brand" asp-area="" asp-controller="Tags" asp-action="Index">Tags</a>
+                }
+                else
+                {
+                    <div class="navbar-brand mx-auto">Todo List App</div>
+                }
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
@@ -32,11 +41,8 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2024 - TodoListApp.WebApp - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            &copy; 2024 - TodoListApp.WebApp
         </div>
-        <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm" class="navbar-right">
-            <button type="submit" class="btn btn-link navbar-btn">Logout</button>
-        </form>
     </footer>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>

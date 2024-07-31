@@ -4,7 +4,7 @@ namespace TodoListApp.Services
 {
     public interface ITodoListItemService
     {
-        Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId);
+        Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId, string? searchTitle);
 
         Task<TodoItem?> GetTodoListItemByIdAsync(int id);
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.Services;
 using TodoListApp.Services.WebApi;
+using TodoListApp.WebApi.Models.Configuratios;
 using TodoListApp.WebApp.Areas.Identity.Data;
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("TodoListDbContextConnection") ?? throw new InvalidOperationException("Connection string 'TodoListDbContextConnection' not found.");
@@ -15,6 +16,10 @@ builder.Services.AddDefaultIdentity<TodoListUser>(options => options.SignIn.Requ
 // Add services to the container.
 builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
 builder.Services.AddScoped<ITodoListItemService, TodoListItemWebApiService>();
+builder.Services.AddScoped<IAssignedTodoListService, AssignedTodoListWebApiService>();
+builder.Services.AddScoped<ITagsService, TagsWebApiService>();
+builder.Services.Configure<ApiSettings>(builder.Configuration.GetSection("ApiSettings"));
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 builder.Services.AddHttpClient<TodoListWebApiService>(client =>
@@ -52,7 +57,7 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=TodoList}/{action=Index}/{id?}");
+    pattern: "{controller=TodoList}/{action=Index}/{id?}/{listId?}");
 
 app.MapRazorPages();
 

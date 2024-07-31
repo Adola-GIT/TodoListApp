@@ -16,12 +16,12 @@ namespace TodoListApp.Services.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "6.0.0")
+                .HasAnnotation("ProductVersion", "6.0.32")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
 
-            modelBuilder.Entity("TodoListApp.Services.Database.TodoListEntity", b =>
+            modelBuilder.Entity("TodoListApp.WebApi.Models.Tag", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -29,9 +29,12 @@ namespace TodoListApp.Services.Database.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
 
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("TodoListEntity");
+                    b.ToTable("Tags");
                 });
 
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoItem", b =>
@@ -45,9 +48,6 @@ namespace TodoListApp.Services.Database.Migrations
                     b.Property<bool>("IsCompleted")
                         .HasColumnType("bit");
 
-                    b.Property<int>("ListId")
-                        .HasColumnType("int");
-
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -60,7 +60,7 @@ namespace TodoListApp.Services.Database.Migrations
 
                     b.HasIndex("TodoListId");
 
-                    b.ToTable("TodoItem");
+                    b.ToTable("TodoItems");
                 });
 
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoList", b =>
@@ -74,9 +74,35 @@ namespace TodoListApp.Services.Database.Migrations
                     b.Property<string>("Name")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
-                    b.ToTable("TodoList");
+                    b.ToTable("TodoLists");
+                });
+
+            modelBuilder.Entity("TodoListApp.WebApi.Models.TodoListTag", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<int>("TagId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TodoListId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TagId");
+
+                    b.HasIndex("TodoListId");
+
+                    b.ToTable("TodoListTags");
                 });
 
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoItem", b =>
@@ -90,9 +116,35 @@ namespace TodoListApp.Services.Database.Migrations
                     b.Navigation("TodoList");
                 });
 
+            modelBuilder.Entity("TodoListApp.WebApi.Models.TodoListTag", b =>
+                {
+                    b.HasOne("TodoListApp.WebApi.Models.Tag", "Tag")
+                        .WithMany("TodoListTags")
+                        .HasForeignKey("TagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("TodoListApp.WebApi.Models.TodoList", "TodoList")
+                        .WithMany("TodoListTags")
+                        .HasForeignKey("TodoListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tag");
+
+                    b.Navigation("TodoList");
+                });
+
+            modelBuilder.Entity("TodoListApp.WebApi.Models.Tag", b =>
+                {
+                    b.Navigation("TodoListTags");
+                });
+
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoList", b =>
                 {
                     b.Navigation("Items");
+
+                    b.Navigation("TodoListTags");
                 });
 #pragma warning restore 612, 618
         }

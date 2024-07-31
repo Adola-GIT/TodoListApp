@@ -14,25 +14,28 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         // US01: View a list of to-do lists
-        public async Task<IActionResult> Index(int id)
+        public async Task<IActionResult> Index(int id, string? searchTitle)
         {
+            var todoLists = new List<TodoItem>();
             if (this.ModelState.IsValid)
             {
-                var todoList = await this.todoListItemService.GetTodoListItemByIdAsync(id);
-                return this.View(todoList);
-            }
-            var todoLists = await this.todoListItemService.GetTodoListItemsAsync(id);
-            return this.View(todoLists);
-        }
-        public async Task<IActionResult> GetById(int id)
-        {
-            if (this.ModelState.IsValid)
-            {
-                var todoList = await this.todoListItemService.GetTodoListItemByIdAsync(id);
-                return this.View(todoList);
+                todoLists = await this.todoListItemService.GetTodoListItemsAsync(id, searchTitle);
+                return this.View(todoLists);
             }
 
-            return this.RedirectToAction(nameof(Index));
+            return this.View(todoLists);
+        }
+
+        public async Task<IActionResult> Details(int id, int listId)
+        {
+            if (this.ModelState.IsValid)
+            {
+                var todoItem = await this.todoListItemService.GetTodoListItemByIdAsync(id);
+                return this.View(todoItem);
+            }
+
+            return this.RedirectToAction(nameof(Index), new RouteValueDictionary(
+                new { controller = "TodoListItem", action = "Index", Id = listId }));
         }
 
         // US02: Add a new to-do list
@@ -49,7 +52,25 @@ namespace TodoListApp.WebApp.Controllers
                 await this.todoListItemService.AddTodoListItemAsync(newItem);
             }
 
-            return this.RedirectToAction(nameof(Index));
+            return this.RedirectToAction(nameof(Index), new RouteValueDictionary(
+                new { controller = "TodoListItem", action = "Index", Id = newItem.TodoListId }));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var todoItem = new TodoItem();
+            if (this.ModelState.IsValid)
+            {
+                todoItem = await this.todoListItemService.GetTodoListItemByIdAsync(id);
+            }
+
+            if (todoItem == null)
+            {
+                return this.NotFound();
+            }
+
+            return this.View(todoItem);
         }
 
         [HttpPost]
@@ -60,18 +81,19 @@ namespace TodoListApp.WebApp.Controllers
                 await this.todoListItemService.UpdateTodoListItemAsync(updatedItem);
             }
 
-            return this.RedirectToAction(nameof(GetById), updatedItem.Id);
+            return this.RedirectToAction(nameof(Details), new RouteValueDictionary(
+                new { controller = "TodoListItem", action = "Index", Id = updatedItem.Id, ListId = updatedItem.TodoListId }));
         }
 
-        // US03: Delete a to-do list
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int listId, int id)
         {
             if (this.ModelState.IsValid)
             {
                 await this.todoListItemService.DeleteTodoListItemAsync(id);
             }
 
-            return this.RedirectToAction(nameof(Index));
+            return this.RedirectToAction(nameof(Index), new RouteValueDictionary(
+                new { controller = "TodoListItem", action = "Index", Id = listId }));
         }
     }
 }

@@ -1,8 +1,15 @@
+//class is crucial for managing to-do lists from the web application's user interface.
+
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Dtos;
+using TodoListApp.WebApi.Models.Results;
+using TodoListApp.WebApp.Areas.Identity.Data;
+using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Controllers
 {
@@ -10,20 +17,31 @@ namespace TodoListApp.WebApp.Controllers
     public class TodoListController : Controller
     {
         private readonly ITodoListService todoListService;
+        private readonly ITagsService tagsService;
+        private readonly UserManager<TodoListUser> userManager;
 
-        public TodoListController(ITodoListService todoListService)
+        public TodoListController(ITodoListService todoListService,
+                                  ITagsService tagsService,
+                                  UserManager<TodoListUser> userManager)
         {
             this.todoListService = todoListService;
+            this.tagsService = tagsService;
+            this.userManager = userManager;
         }
 
         // US01: View a list of to-do lists
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchName)
         {
-            var todoLists = await this.todoListService.GetTodoListsAsync();
-            return this.View(todoLists);
+            if (this.ModelState.IsValid)
+            {
+                var todoLists = await this.todoListService.GetTodoListsAsync(searchName);
+                return this.View(todoLists);
+            }
+
+            return this.View();
         }
 
-        public async Task<IActionResult> GetById(int id)
+        public async Task<IActionResult> Details(int id)
         {
             if (this.ModelState.IsValid)
             {
@@ -35,32 +53,104 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         // US02: Add a new to-do list
-        public IActionResult Add()
+        public async Task<IActionResult> AddAsync()
         {
-            return this.View();
+            var userId = this.userManager.GetUserId(this.User);
+            var tags = await this.tagsService.GetTagsAsync();
+
+            var model = new TodoListViewModel
+            {
+                UserId = userId,
+                AvailableTags = tags?.Select(x => new TagDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                }).ToList()
+            };
+
+            return this.View(model);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Add(TodoList newList)
+        public async Task<IActionResult> Add(TodoListViewModel todoListViewModel)
         {
             if (this.ModelState.IsValid)
             {
-                await this.todoListService.AddTodoListAsync(newList);
+                var todoList = new TodoList
+                {
+                    UserId = todoListViewModel?.UserId,
+                    Name = todoListViewModel?.Name,
+                    TodoListTags = todoListViewModel?.SelectedTagIds?.Select(tagId =>
+                                    new TodoListTag
+                                    {
+                                        TagId = tagId
+                                    }).ToList()
+                };
+
+                await this.todoListService.AddTodoListAsync(todoList);
+                return this.RedirectToAction(nameof(Index));
             }
 
-            return this.RedirectToAction(nameof(Index));
+            var tags = await this.tagsService.GetTagsAsync();
+
+            todoListViewModel.AvailableTags = tags?.Select(x => new TagDto
+            {
+                Id = x.Id,
+                Name = x.Name,
+            }).ToList();
+
+            return this.View(todoListViewModel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Edit(TodoList updatedList)
+        public async Task<IActionResult> Edit(TodoListViewModel updatedList)
         {
             if (this.ModelState.IsValid)
             {
-                await this.todoListService.UpdateTodoListAsync(updatedList);
-                return this.RedirectToAction(nameof(GetById), updatedList.Id);
+                var todoList = new TodoList
+                {
+                    Id = updatedList.Id,
+                    UserId = updatedList?.UserId,
+                    Name = updatedList?.Name,
+                    TodoListTags = updatedList?.SelectedTagIds?.Select(tagId =>
+                                    new TodoListTag
+                                    {
+                                        TagId = tagId
+                                    }).ToList()
+                };
+
+                await this.todoListService.UpdateTodoListAsync(todoList);
             }
 
-            return this.RedirectToAction(nameof(GetById), updatedList.Id);
+            return this.RedirectToAction(nameof(Details), new RouteValueDictionary(
+                new { controller = "TodoList", action = "Details", Id = updatedList?.Id }));
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            var tags = await this.tagsService.GetTagsAsync();
+            var todoList = new GetTodoListResult();
+
+            if (this.ModelState.IsValid)
+            {
+                todoList = await this.todoListService.GetTodoListByIdAsync(id);
+            }
+
+            var model = new TodoListViewModel
+            {
+                Id = todoList.Id,
+                UserId = todoList.UserId,
+                Name = todoList.Name,
+                AvailableTags = tags?.Select(x => new TagDto
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                }).ToList(),
+                SelectedTagIds = todoList.Tags?.Select(t => t.Id).ToList() ?? new List<int>()
+            };
+
+            return this.View("Edit", model);
         }
 
         // US03: Delete a to-do list
