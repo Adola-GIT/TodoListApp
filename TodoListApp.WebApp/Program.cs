@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.Services;
+using TodoListApp.Services.DatabaseInterface;
 using TodoListApp.Services.WebApi;
 using TodoListApp.WebApi.Models.Configuratios;
 using TodoListApp.WebApp.Areas.Identity.Data;
@@ -18,6 +19,7 @@ builder.Services.AddScoped<ITodoListService, TodoListWebApiService>();
 builder.Services.AddScoped<ITodoListItemService, TodoListItemWebApiService>();
 builder.Services.AddScoped<IAssignedTodoListService, AssignedTodoListWebApiService>();
 builder.Services.AddScoped<ITagsService, TagsWebApiService>();
+builder.Services.AddScoped<ICommentsDatabaseService, CommentsWebApiService>();
 builder.Services.Configure<ApiSettings>(builder.Configuration.GetSection("ApiSettings"));
 
 builder.Services.AddControllersWithViews();

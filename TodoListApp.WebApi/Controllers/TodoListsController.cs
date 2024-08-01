@@ -54,7 +54,6 @@ namespace TodoListApp.WebApi.Controllers
                 }).ToList()
             };
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-
             return this.Ok(todoListDtos);
         }
 

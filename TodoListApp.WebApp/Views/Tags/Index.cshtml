@@ -1,4 +1,4 @@
-@model List<TodoListApp.WebApi.Models.Tag>
+@model PaginatedList<TodoListApp.WebApi.Models.Tag>
 
 @{
     ViewData["Title"] = "Tags";
@@ -35,3 +35,5 @@
         }
     </tbody>
 </table>
+
+@await Html.PartialAsync("_Pagination", Model)

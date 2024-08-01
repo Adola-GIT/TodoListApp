@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using TodoListApp.Services;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Dtos;
+using TodoListApp.WebApp.Models;
 
 namespace TodoListApp.WebApp.Controllers
 {
@@ -14,16 +16,21 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         // US01: View a list of to-do lists
-        public async Task<IActionResult> Index(int id, string? searchTitle)
+        public async Task<IActionResult> Index(int id, string? searchTitle, int pageIndex = 1)
         {
-            var todoLists = new List<TodoItem>();
-            if (this.ModelState.IsValid)
+            if (!this.ModelState.IsValid)
             {
-                todoLists = await this.todoListItemService.GetTodoListItemsAsync(id, searchTitle);
-                return this.View(todoLists);
+                return this.View(new PaginatedList<TodoItem>(new List<TodoItem>(), 0, pageIndex, 1));
             }
 
-            return this.View(todoLists);
+            var todoItems = await this.todoListItemService.GetTodoListItemsAsync(id, searchTitle);
+            if (todoItems != null)
+            {
+                var paginatedList = await PaginatedList<TodoItem>.CreateAsync(todoItems, pageIndex, 1);
+                return this.View(paginatedList);
+            }
+
+            return this.View(new PaginatedList<TodoItem>(new List<TodoItem>(), 0, pageIndex, 1));
         }
 
         public async Task<IActionResult> Details(int id, int listId)
@@ -31,7 +38,16 @@ namespace TodoListApp.WebApp.Controllers
             if (this.ModelState.IsValid)
             {
                 var todoItem = await this.todoListItemService.GetTodoListItemByIdAsync(id);
-                return this.View(todoItem);
+
+#pragma warning disable CS8601 // Possible null reference assignment.
+                var viewModel = new TodoListItemViewModel
+                {
+                    TodoItem = todoItem,
+                    Comments = todoItem?.Comments
+                };
+#pragma warning restore CS8601 // Possible null reference assignment.
+
+                return this.View(viewModel);
             }
 
             return this.RedirectToAction(nameof(Index), new RouteValueDictionary(
@@ -59,7 +75,7 @@ namespace TodoListApp.WebApp.Controllers
         [HttpGet]
         public async Task<IActionResult> Edit(int id)
         {
-            var todoItem = new TodoItem();
+            var todoItem = new TodoItemDto();
             if (this.ModelState.IsValid)
             {
                 todoItem = await this.todoListItemService.GetTodoListItemByIdAsync(id);
@@ -70,7 +86,13 @@ namespace TodoListApp.WebApp.Controllers
                 return this.NotFound();
             }
 
-            return this.View(todoItem);
+            var viewModel = new TodoListItemViewModel
+            {
+                TodoItem = todoItem
+            };
+
+
+            return this.View(viewModel);
         }
 
         [HttpPost]

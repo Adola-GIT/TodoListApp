@@ -30,12 +30,17 @@ namespace TodoListApp.WebApp.Controllers
         }
 
         // US01: View a list of to-do lists
-        public async Task<IActionResult> Index(string? searchName)
+        public async Task<IActionResult> Index(string? searchName, int pageIndex = 1)
         {
             if (this.ModelState.IsValid)
             {
                 var todoLists = await this.todoListService.GetTodoListsAsync(searchName);
-                return this.View(todoLists);
+
+                if (todoLists is not null)
+                {
+                    var paginatedList = await PaginatedList<TodoList>.CreateAsync(todoLists, pageIndex, 1);
+                    return this.View(paginatedList);
+                }
             }
 
             return this.View();
@@ -153,7 +158,6 @@ namespace TodoListApp.WebApp.Controllers
                 SelectedTagIds = todoList.Tags?.Select(t => t.Id).ToList() ?? new List<int>()
             };
 #pragma warning restore CS8602 // Dereference of a possibly null reference.
-
             return this.View("Edit", model);
         }
 

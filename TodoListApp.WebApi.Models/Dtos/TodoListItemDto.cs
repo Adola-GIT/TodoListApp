@@ -6,4 +6,8 @@ public class TodoItemDto
     public string? Title { get; set; }
 
     public bool IsCompleted { get; set; }
+
+    public TodoListDto? TodoList { get; set; }
+
+    public List<CommentDto>? Comments { get; set; }
 }

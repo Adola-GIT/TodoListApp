@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
-using TodoListApp.Services;
+using TodoListApp.Services.DatabaseInterface;
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Dtos;
 
 namespace TodoListApp.WebApi.Controllers
 {
@@ -8,9 +9,9 @@ namespace TodoListApp.WebApi.Controllers
     [Route("api/[controller]")]
     public class TodoListItemsController : ControllerBase
     {
-        public readonly ITodoListItemService _todoListItemService;
+        public readonly ITodoListItemDatabaseService _todoListItemService;
 
-        public TodoListItemsController(ITodoListItemService todoListItemService)
+        public TodoListItemsController(ITodoListItemDatabaseService todoListItemService)
         {
             this._todoListItemService = todoListItemService;
         }
@@ -36,7 +37,31 @@ namespace TodoListApp.WebApi.Controllers
             }
 
             var todoListItem = await this._todoListItemService.GetTodoListItemByIdAsync(id);
-            return this.Ok(todoListItem);
+
+            var todoListDtos = new TodoItemDto();
+
+            if (todoListItem is not null &&
+                todoListItem.TodoList is not null)
+            {
+                todoListDtos = new TodoItemDto
+                {
+                    Id = todoListItem.Id,
+                    Title = todoListItem.Title,
+                    IsCompleted = todoListItem.IsCompleted,
+                    TodoList = new TodoListDto
+                    {
+                        Id = todoListItem.TodoList.Id
+                    },
+                    Comments = todoListItem.Comments?.Select(x => new CommentDto
+                    {
+                        Id = x.Id,
+                        Text = x.Text,
+                        TodoListId = todoListItem.Id
+                    }).ToList()
+                };
+            }
+
+            return this.Ok(todoListDtos);
         }
 
         [HttpPost]

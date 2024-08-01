@@ -1,4 +1,4 @@
-@model IEnumerable<TodoListApp.WebApi.Models.TodoItem>
+@model PaginatedList<TodoListApp.WebApi.Models.TodoItem>
 
 @{
     ViewData["Title"] = "Index";
@@ -22,10 +22,10 @@
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Title)
+                Title
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.IsCompleted)
+                IsCompleted
             </th>
             <th></th>
         </tr>
@@ -58,4 +58,6 @@
         <a asp-controller="TodoList" asp-action="Index" asp-route-id="@listId">Back to Todo Lists</a>
     }
 </div>
+
+@await Html.PartialAsync("_Pagination", Model)
 

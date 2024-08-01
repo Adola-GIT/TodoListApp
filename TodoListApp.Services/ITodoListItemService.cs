@@ -1,4 +1,7 @@
+// set of operations that can be performed on to-do lists.
+
 using TodoListApp.WebApi.Models;
+using TodoListApp.WebApi.Models.Dtos;
 
 namespace TodoListApp.Services
 {
@@ -6,7 +9,7 @@ namespace TodoListApp.Services
     {
         Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId, string? searchTitle);
 
-        Task<TodoItem?> GetTodoListItemByIdAsync(int id);
+        Task<TodoItemDto?> GetTodoListItemByIdAsync(int id);
 
         Task AddTodoListItemAsync(TodoItem todoListItem);
 

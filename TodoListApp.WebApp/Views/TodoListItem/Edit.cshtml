@@ -1,4 +1,4 @@
-@model TodoListApp.WebApi.Models.TodoItem
+@model TodoListItemViewModel
 
 @{
     ViewData["Title"] = "Edit";
@@ -14,16 +14,16 @@
     <div class="col-md-4">
         <form asp-action="Edit">
             <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="TodoListId" />
+            <input type="hidden" asp-for="@Model.TodoItem.Id" />
+            <input type="hidden" asp-for="@Model.TodoItem.TodoList.Id" />
             <div class="form-group">
-                <label asp-for="Title" class="control-label"></label>
-                <input asp-for="Title" class="form-control" />
-                <span asp-validation-for="Title" class="text-danger"></span>
+                <label asp-for="@Model.TodoItem.Title" class="control-label"></label>
+                <input asp-for="@Model.TodoItem.Title" class="form-control" />
+                <span asp-validation-for="@Model.TodoItem.Title" class="text-danger"></span>
             </div>
             <div class="form-group form-check">
                 <label class="form-check-label">
-                    <input class="form-check-input" asp-for="IsCompleted" /> @Html.DisplayNameFor(model => model.IsCompleted)
+                    <input class="form-check-input" asp-for="@Model.TodoItem.IsCompleted" /> @Html.DisplayNameFor(model => model.TodoItem.IsCompleted)
                 </label>
             </div>
             <div class="form-group">

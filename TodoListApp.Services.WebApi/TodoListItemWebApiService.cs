@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Options;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApi.Models.Configuratios;
+using TodoListApp.WebApi.Models.Dtos;
 
 namespace TodoListApp.Services.WebApi
 {
@@ -15,21 +16,17 @@ namespace TodoListApp.Services.WebApi
         };
 
         private readonly HttpClient httpClient;
-        private readonly Uri? baseUrl;
+        private readonly Uri baseUrl;
 
         public TodoListItemWebApiService(HttpClient httpClient, IOptions<ApiSettings> apiSettings)
         {
             this.httpClient = httpClient;
-#pragma warning disable CA1062 // Validate arguments of public methods
-            this.baseUrl = apiSettings.Value.BaseUrl;
-#pragma warning restore CA1062 // Validate arguments of public methods
+            this.baseUrl = apiSettings?.Value.BaseUrl ?? new Uri(string.Empty);
         }
 
         public async Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId, string? searchTitle)
         {
-#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"todoListItems?listId={todoListId}&searchTitle={searchTitle}");
-#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
@@ -37,16 +34,14 @@ namespace TodoListApp.Services.WebApi
             return JsonSerializer.Deserialize<List<TodoItem>>(content, JsonSerializerOptions);
         }
 
-        public async Task<TodoItem?> GetTodoListItemByIdAsync(int id)
+        public async Task<TodoItemDto?> GetTodoListItemByIdAsync(int id)
         {
-#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"todolistItems/{id}");
-#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.GetAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync();
-            return JsonSerializer.Deserialize<TodoItem>(content, JsonSerializerOptions);
+            return JsonSerializer.Deserialize<TodoItemDto>(content, JsonSerializerOptions);
         }
 
         public async Task AddTodoListItemAsync(TodoItem todoListItem)
@@ -56,29 +51,21 @@ namespace TodoListApp.Services.WebApi
             var httpContent = new StringContent(jsonContent, Encoding.UTF8, "application/json");
 #pragma warning restore CA2000 // Dispose objects before losing scope
 
-#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, "todolistitems");
-#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.PostAsync(requestUrl, httpContent);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task DeleteTodoListItemAsync(int id)
         {
-#pragma warning disable CS8604 // Possible null reference argument.
             var requestUrl = new Uri(this.baseUrl, $"todolistItems/{id}");
-#pragma warning restore CS8604 // Possible null reference argument.
             var response = await this.httpClient.DeleteAsync(requestUrl);
             _ = response.EnsureSuccessStatusCode();
         }
 
         public async Task UpdateTodoListItemAsync(TodoItem todoListItem)
         {
-#pragma warning disable CS8604 // Possible null reference argument.
-#pragma warning disable CA1062 // Validate arguments of public methods
-            var requestUrl = new Uri(this.baseUrl, $"todolistitems/{todoListItem.Id}");
-#pragma warning restore CA1062 // Validate arguments of public methods
-#pragma warning restore CS8604 // Possible null reference argument.
+            var requestUrl = new Uri(this.baseUrl, $"todolistitems/{todoListItem?.Id}");
             var response = await this.httpClient.PutAsJsonAsync(requestUrl, todoListItem);
             _ = response.EnsureSuccessStatusCode();
         }

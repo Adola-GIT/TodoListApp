@@ -15,5 +15,7 @@ namespace TodoListApp.WebApi.Models
         public int TodoListId { get; set; }
 
         public TodoList? TodoList { get; set; }
+
+        public ICollection<Comment>? Comments { get; }
     }
 }

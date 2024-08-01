@@ -21,6 +21,27 @@ namespace TodoListApp.Services.Database.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder, 1L, 1);
 
+            modelBuilder.Entity("TodoListApp.WebApi.Models.Comment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"), 1L, 1);
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("TodoItemId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TodoItemId");
+
+                    b.ToTable("Comments");
+                });
+
             modelBuilder.Entity("TodoListApp.WebApi.Models.Tag", b =>
                 {
                     b.Property<int>("Id")
@@ -105,6 +126,17 @@ namespace TodoListApp.Services.Database.Migrations
                     b.ToTable("TodoListTags");
                 });
 
+            modelBuilder.Entity("TodoListApp.WebApi.Models.Comment", b =>
+                {
+                    b.HasOne("TodoListApp.WebApi.Models.TodoItem", "TodoItem")
+                        .WithMany("Comments")
+                        .HasForeignKey("TodoItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TodoItem");
+                });
+
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoItem", b =>
                 {
                     b.HasOne("TodoListApp.WebApi.Models.TodoList", "TodoList")
@@ -138,6 +170,11 @@ namespace TodoListApp.Services.Database.Migrations
             modelBuilder.Entity("TodoListApp.WebApi.Models.Tag", b =>
                 {
                     b.Navigation("TodoListTags");
+                });
+
+            modelBuilder.Entity("TodoListApp.WebApi.Models.TodoItem", b =>
+                {
+                    b.Navigation("Comments");
                 });
 
             modelBuilder.Entity("TodoListApp.WebApi.Models.TodoList", b =>

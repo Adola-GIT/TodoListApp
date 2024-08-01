@@ -75,6 +75,7 @@ namespace TodoListApp.Services.Database.Services
 #pragma warning restore CS8604 // Possible null reference argument.
             _ = await this.context.SaveChangesAsync();
 
+            todoList.Name = updatedtodoList?.Name;
             todoList.TodoListTags = updatedtodoList?.TodoListTags;
 
             _ = this.context.TodoLists.Update(todoList);

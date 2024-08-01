@@ -24,12 +24,17 @@ namespace TodoListApp.WebApp.Controllers
             this.userManager = userManager;
         }
 
-#pragma warning disable S6967 // ModelState.IsValid should be called in controller actions
-        public async Task<IActionResult> Index(string? searchName)
-#pragma warning restore S6967 // ModelState.IsValid should be called in controller actions
+        public async Task<IActionResult> Index(string? searchName, int pageIndex = 1)
         {
             var userId = this.userManager.GetUserId(this.User); // Optionally get the user ID if needed
             var todoLists = await this.todoListService.GetTodoListsAsync(userId, searchName);
+
+            if (todoLists is not null)
+            {
+                var paginatedList = await PaginatedList<TodoList>.CreateAsync(todoLists, pageIndex, 1);
+                return this.View(paginatedList);
+            }
+
             return this.View("Index", todoLists);
         }
 

@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TodoListApp.WebApi.Models;
 using TodoListApp.WebApp.Models;
@@ -19,4 +19,6 @@ public class TodoListDbContext : IdentityDbContext<TodoListUser>
     public DbSet<Tag>? Tag { get; set; }
 
     public DbSet<TodoListViewModel>? TodoListViewModel { get; set; }
+
+    public DbSet<TodoListApp.WebApi.Models.Comment>? Comment { get; set; }
 }

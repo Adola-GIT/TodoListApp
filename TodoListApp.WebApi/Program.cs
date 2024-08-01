@@ -12,9 +12,10 @@ builder.Services.AddDbContext<TodoListDbContext>(options =>
 
 // Add services to the container.
 builder.Services.AddScoped<ITodoListDatabaseService, TodoListDatabaseService>();
-builder.Services.AddScoped<ITodoListItemService, TodoListItemDatabaseService>();
+builder.Services.AddScoped<ITodoListItemDatabaseService, TodoListItemDatabaseService>();
 builder.Services.AddScoped<IAssignedTodoListDatabaseService, AssignedTodoListDataBaseService>();
 builder.Services.AddScoped<ITagsService, TagsDatabaseService>();
+builder.Services.AddScoped<ICommentsDatabaseService, CommentsDatabaseService>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

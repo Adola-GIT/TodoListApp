@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using TodoListApp.Services.DatabaseInterface;
 using TodoListApp.WebApi.Models;
 
 namespace TodoListApp.Services.Database.Services
 {
-    public class TodoListItemDatabaseService : ITodoListItemService
+    public class TodoListItemDatabaseService : ITodoListItemDatabaseService
     {
         private readonly TodoListDbContext context;
 
@@ -30,7 +31,10 @@ namespace TodoListApp.Services.Database.Services
 
         public async Task<TodoItem?> GetTodoListItemByIdAsync(int id)
         {
-            return await this.context.TodoItems.FindAsync(id);
+            return await this.context.TodoItems
+                        .Include(x => x.TodoList)
+                        .Include(x => x.Comments)
+                        .FirstOrDefaultAsync(x => x.Id == id);
         }
 
         public async Task<List<TodoItem>?> GetTodoListItemsAsync(int todoListId)
