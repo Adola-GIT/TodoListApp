@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -8,19 +8,19 @@ namespace TodoListApp.Services.Database.Migrations
     {
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.CreateTable(
+            _ = migrationBuilder.CreateTable(
                 name: "Comments",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     Text = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    TodoItemId = table.Column<int>(type: "int", nullable: false)
+                    TodoItemId = table.Column<int>(type: "int", nullable: false),
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_Comments", x => x.Id);
-                    table.ForeignKey(
+                    _ = table.PrimaryKey("PK_Comments", x => x.Id);
+                    _ = table.ForeignKey(
                         name: "FK_Comments_TodoItems_TodoItemId",
                         column: x => x.TodoItemId,
                         principalTable: "TodoItems",
@@ -28,7 +28,7 @@ namespace TodoListApp.Services.Database.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
-            migrationBuilder.CreateIndex(
+            _ = migrationBuilder.CreateIndex(
                 name: "IX_Comments_TodoItemId",
                 table: "Comments",
                 column: "TodoItemId");
@@ -36,7 +36,7 @@ namespace TodoListApp.Services.Database.Migrations
 
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropTable(
+            _ = migrationBuilder.DropTable(
                 name: "Comments");
         }
     }

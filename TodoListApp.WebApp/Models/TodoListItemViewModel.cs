@@ -6,7 +6,7 @@ namespace TodoListApp.WebApp.Models;
 [NotMapped]
 public class TodoListItemViewModel
 {
-    public TodoItemDto TodoItem { get; set; }
-    public IEnumerable<CommentDto> Comments { get; set; }
-    public string Text { get; set; }
+    public TodoItemDto? TodoItem { get; set; }
+    public IEnumerable<CommentDto>? Comments { get; set; }
+    public string? Text { get; set; }
 }

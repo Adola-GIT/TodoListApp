@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace TodoListApp.WebApi.Models;
@@ -14,5 +13,4 @@ public class Comment
     public int TodoListId { get; set; }
 
     public TodoItem? TodoItem { get; }
-
 }
